@@ -1,89 +1,55 @@
-int int1 = 10;
-int int2 = 11;
-int int3 = 12;
-int int4 = 13;
+#include <Stepper.h>
 
-int counterClockwise = 7;
-int clockwise = 6;
+// PINES DE DRIVER
+int in1 = 2;
+int in2 = 3;
+int in3 = 4;
+int in4 = 5;
 
-int pole1[] = {0,0,0,0,0,1,1,1,0};
-int pole2[] = {0,0,0,1,1,1,0,0,0};
-int pole3[] = {0,1,1,1,0,0,0,0,0};
-int pole4[] = {1,1,0,0,0,0,0,1,0};
-49+fdf
-int counter1 = 0;
-int counter2 = 0;
+// 2048 pasos son una vuelta al motor
+const int pasosPorVuelta = 2048;
 
-int dir = 3;
-int poleStep = 0;
+Stepper motor(pasosPorVuelta, in1, in3, in2, in4);
 
-void setup() {
+// PINES DE BTNs
+int btnHorario = 7;
+int btnAntihorario = 6;
 
-  pinMode (int1,OUTPUT);
-  pinMode (int2,OUTPUT);
-  pinMode (int3,OUTPUT);
-  pinMode (int4,OUTPUT);
+int tiempoEspera = 2000;
 
-  pinMode(counterClockwise,INPUT_PULLUP);
-  pinMode(clockwise,INPUT_PULLUP);
+void setup()
+{
+  pinMode(btnHorario, INPUT_PULLUP);
+  pinMode(btnAntihorario, INPUT_PULLUP);
 
+  // velocidad del motor (tiene que ser entre 10-14)
+  motor.setSpeed(12);
 }
 
-void loop() {
-  // put your main code here, to run repeatedly:
-  int btn1State = digitalRead (counterClockwise);
-  int btn2State = digitalRead (clockwise);
+void loop()
+{
 
-  if (btn1State == LOW) {
-    counter1++;
-    delay(500);
-
-
-    if (counter1 != 2) {
-      counter2 = 0;
-      dir = 1;
-    }else{
-      counter1 = 0;
-      dir = 3;
-    }    
+  if (digitalRead(btnHorario) == LOW)
+  {
+    empezarMovimiento(pasosPorVuelta);
   }
-
-  if(btn2State == LOW) {
-    counter2++;
-    delay(500);
-
-    if(counter2 != 2){
-      counter1 = 0;
-      dir = 2;
-    }else{
-      counter2 = 0;
-      dir = 3;
-    }
+  else if (digitalRead(btnAntihorario) == LOW)
+  {
+    empezarMovimiento(-pasosPorVuelta);
   }
-
-  if(dir == 1){
-    poleStep++;
-    driverStepper(poleStep);
-  }else if(dir == 2) {
-    poleStep--;
-    driverStepper(poleStep);
-  }else{
-    driverStepper(8);
-  }
-
-  if(poleStep > 7){
-    poleStep = 0;
-  }else if (poleStep < 0){
-    poleStep = 7;
-  }
-  delay(1);
-
-
 }
 
-void driverStepper(int step){
-  digitalWrite(int1,pole1[step]);
-  digitalWrite(int2,pole2[step]);
-  digitalWrite(int3,pole3[step]);
-  digitalWrite(int4,pole4[step]);
+void empezarMovimiento(int pasos)
+{
+  delay(tiempoEspera);
+  motor.step(pasos);
+  apagarMotor();
+}
+
+void apagarMotor()
+{
+  digitalWrite(in1, LOW);
+  digitalWrite(in2, LOW);
+  digitalWrite(in3, LOW);
+  digitalWrite(in4, LOW);
 }
